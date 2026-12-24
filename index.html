@@ -73,7 +73,7 @@ async function submitScore(){
 function openLeaderboard(from){lbReturn=from||'title';state='leaderboard';fetchLeaderboard();}
 let viewScale=1;
 function layoutGame(r){const aspect=r.width/r.height;if(aspect>=0.6){H=800;W=Math.round(800*aspect);}else{W=480;H=Math.round(480/aspect);}FLOOR.x=24;FLOOR.y=116;FLOOR.w=W-48;FLOOR.h=H-300;if(typeof hero!=='undefined'&&hero){hero.x=clamp(hero.x,FLOOR.x+hero.r,FLOOR.x+FLOOR.w-hero.r);hero.y=clamp(hero.y,FLOOR.y+hero.r,FLOOR.y+FLOOR.h-hero.r);}for(const e of (typeof enemies!=='undefined'?enemies:[])){e.x=clamp(e.x,FLOOR.x+e.r,FLOOR.x+FLOOR.w-e.r);e.y=clamp(e.y,FLOOR.y+e.r,FLOOR.y+FLOOR.h-e.r);}}
-function resizeCanvas(){const r=canvas.getBoundingClientRect();if(r.width<10)return;layoutGame(r);const dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.round(r.width*dpr);canvas.height=Math.round(r.height*dpr);viewScale=canvas.width/W;}
+function resizeCanvas(){const r=canvas.getBoundingClientRect();if(r.width<10)return;layoutGame(r);const dpr=Math.min(2,window.devicePixelRatio||1);const cw=Math.round(r.width*dpr),ch=Math.round(r.height*dpr);if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}viewScale=canvas.width/W;}
 window.addEventListener('resize',resizeCanvas);
 let footstepClock=0, footstepBuffer=null, rageParticleClock=0;
 function uiButtonSound(){
@@ -719,7 +719,7 @@ function draw(){
   if(flash>0){ctx.fillStyle=`rgba(255,80,100,${flash*.25})`;ctx.fillRect(0,0,W,H);}
  }finally{resetCanvasState();}
 }
-let lastFrameTime=0;function loop(t){const rawDt=Math.max(0,(t-lastFrameTime)/1000||0);const dt=Math.min(.033,rawDt);lastFrameTime=t;if(runTimerOn&&(state==='playing'||state==='gate'))runTimeMs+=Math.min(rawDt,.25)*1000;try{update(dt);draw();frameError='';}catch(err){console.error('Erro recuperável no jogo:',err);frameError=String(err&&err.message||err).slice(0,110);try{resetCanvasState();ctx.fillStyle='#080811';ctx.fillRect(0,0,W,H);ctx.fillStyle='#f0dfbd';ctx.textAlign='center';ctx.font='16px system-ui';ctx.fillText('O jogo encontrou um erro recuperável.',W/2,H/2-10);ctx.font='11px system-ui';ctx.fillText('Toque para continuar. Se persistir, reinicie a jornada.',W/2,H/2+18);}catch(drawErr){}}resizeCanvas();requestAnimationFrame(loop);}
+let lastFrameTime=0;function loop(t){const rawDt=Math.max(0,(t-lastFrameTime)/1000||0);const dt=Math.min(.033,rawDt);lastFrameTime=t;if(runTimerOn&&(state==='playing'||state==='gate'))runTimeMs+=Math.min(rawDt,.25)*1000;resizeCanvas();try{update(dt);draw();frameError='';}catch(err){console.error('Erro recuperável no jogo:',err);frameError=String(err&&err.message||err).slice(0,110);try{resetCanvasState();ctx.fillStyle='#080811';ctx.fillRect(0,0,W,H);ctx.fillStyle='#f0dfbd';ctx.textAlign='center';ctx.font='16px system-ui';ctx.fillText('O jogo encontrou um erro recuperável.',W/2,H/2-10);ctx.font='11px system-ui';ctx.fillText('Toque para continuar. Se persistir, reinicie a jornada.',W/2,H/2+18);}catch(drawErr){}}requestAnimationFrame(loop);}
 function sitOnThrone(){if(state!=='throne'||Math.hypot(hero.x-W/2,hero.y-320)>=105)return;hero.x=W/2;hero.y=323;hero.moving=false;hero.sitting=true;hero.faceX=0;hero.faceY=1;state='ending';endingTimer=0;throneReady=false;kingSpeak('Que comece uma nova era.',3.2);sound(760,.55,'sine',.055);particlesAt(W/2,285,'#f2cc83',22,125);}
 function pos(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
 function pointerDown(e){e.preventDefault();canvas.setPointerCapture?.(e.pointerId);const p=pos(e);
